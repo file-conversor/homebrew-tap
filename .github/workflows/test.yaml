@@ -1,0 +1,35 @@
+# .github/workflows/test.yaml
+name: Test Brew Tap
+
+on:
+  push:
+    tags:
+      - 'v*.*.*'
+
+jobs:
+  test:
+    runs-on: macos-latest
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Setting env variables
+        run: |
+          NAME="$(basename Formula/*.rb .rb)"          
+
+          echo "NAME=${NAME}" >> $GITHUB_ENV
+          
+          echo "Environment vars:"
+          echo "NAME=${NAME}"
+        shell: bash
+
+      - name: Install brew tap
+        run: |
+          brew install file-conversor/tap/${NAME}
+        shell: bash
+
+      - name: Test App Installation
+        run: |
+          ${NAME} --version
+        shell: bash
+
